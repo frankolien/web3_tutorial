@@ -17,6 +17,27 @@ class CourseDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
+  // Track lesson completion state
+  final Set<String> _completedLessons = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCompletedLessons();
+  }
+
+  void _loadCompletedLessons() {
+    // Load completed lessons from local storage or state management
+    // For now, we'll mark the first lesson as completed as per the sample data
+    _completedLessons.add('what-is-solana');
+  }
+
+  void _markLessonAsCompleted(String lessonId) {
+    setState(() {
+      _completedLessons.add(lessonId);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,7 +145,10 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   }
 
   Widget _buildProgressBar() {
-    final progress = widget.course.progressPercentage;
+    final lessons = _getCourseLessons();
+    final completedLessons = lessons.where((lesson) => lesson.isCompleted).length;
+    final totalLessons = lessons.length;
+    final progress = totalLessons > 0 ? completedLessons / totalLessons : 0.0;
     
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,6 +192,15 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 4),
+        Text(
+          '$completedLessons of $totalLessons lessons completed',
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            fontWeight: FontWeight.w400,
+            color: Colors.white60,
+          ),
+        ),
       ],
     );
   }
@@ -203,14 +236,16 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   }
 
   Widget _buildLessonCard(LessonCard lesson) {
+    final isCompleted = _completedLessons.contains(lesson.id);
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF1A1A1A),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: lesson.isCompleted ? const Color(0xFF10B981) : Colors.white24,
-          width: lesson.isCompleted ? 2 : 1,
+          color: isCompleted ? const Color(0xFF10B981) : Colors.white24,
+          width: isCompleted ? 2 : 1,
         ),
       ),
       child: Column(
@@ -223,14 +258,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: lesson.isCompleted 
+                  color: isCompleted 
                       ? const Color(0xFF10B981).withOpacity(0.2)
                       : const Color(0xFF1D4ED8).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
-                  lesson.isCompleted ? Icons.check : _getLessonIcon(lesson.type),
-                  color: lesson.isCompleted 
+                  isCompleted ? Icons.check : _getLessonIcon(lesson.type),
+                  color: isCompleted 
                       ? const Color(0xFF10B981)
                       : const Color(0xFF1D4ED8),
                   size: 20,
@@ -287,7 +322,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                 child: ElevatedButton(
                   onPressed: () => _handleLessonTap(lesson),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: lesson.isCompleted 
+                    backgroundColor: isCompleted 
                         ? const Color(0xFF10B981)
                         : const Color(0xFF1D4ED8),
                     foregroundColor: Colors.white,
@@ -298,7 +333,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    lesson.isCompleted ? 'Review' : 'Start',
+                    isCompleted ? 'Review' : 'Start',
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -399,6 +434,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           ),
           courseLessons: courseLessons,
           currentLessonIndex: currentIndex,
+          onLessonCompleted: (lessonId) => _markLessonAsCompleted(lessonId),
         ),
       ),
     );

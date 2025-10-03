@@ -9,12 +9,14 @@ class LessonDetailScreen extends ConsumerStatefulWidget {
   final DetailedLessonDocument lesson;
   final List<LessonCard>? courseLessons;
   final int? currentLessonIndex;
+  final Function(String)? onLessonCompleted;
 
   const LessonDetailScreen({
     super.key,
     required this.lesson,
     this.courseLessons,
     this.currentLessonIndex,
+    this.onLessonCompleted,
   });
 
   @override
@@ -315,6 +317,11 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen> {
       _isCompleted = true;
     });
     
+    // Notify parent about lesson completion
+    if (widget.onLessonCompleted != null) {
+      widget.onLessonCompleted!(widget.lesson.id);
+    }
+    
     // Show completion message
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -357,6 +364,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen> {
             ),
             courseLessons: widget.courseLessons,
             currentLessonIndex: widget.currentLessonIndex! + 1,
+            onLessonCompleted: widget.onLessonCompleted,
           ),
         ),
       );
