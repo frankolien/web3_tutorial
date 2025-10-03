@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "575897252603",
+    "project_id": "web3-tutorial-58e39",
+    "storage_bucket": "web3-tutorial-58e39.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:575897252603:android:89e6423f15af293eadf65e",
+        "android_client_info": {
+          "package_name": "com.example.web3_tutorial"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAMKH96-HEnVDf6nI3OeyDfPPLRqBeHeys"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
